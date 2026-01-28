@@ -1,0 +1,212 @@
+index.html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALANCABET Demo</title>
+<style>
+  body { margin:0; font-family: Arial, sans-serif; background-color:#004d00; color:#fff; }
+  header { background-color:#006600; padding:15px; text-align:center; }
+  header h1 { margin:0; color:#FFD700; }
+  header p#bemvindo { color:#FFD700; font-weight:bold; margin-top:5px; }
+  .container { padding:20px; margin-bottom:60px; }
+  nav { position: fixed; bottom:0; width:100%; background-color:#006600; display:flex; justify-content:space-around; padding:10px 0; }
+  nav a { color:#FFD700; text-decoration:none; font-weight:bold; }
+  .card { background-color:#008000; padding:15px; margin:10px 0; border-radius:10px; transition: transform 0.2s, box-shadow 0.2s; }
+  .card:hover { transform: scale(1.02); box-shadow: 0 0 15px #32CD32; }
+  button { 
+    background-color:#FFD700; 
+    border:none; 
+    padding:10px 15px; 
+    border-radius:5px; 
+    color:#004d00; 
+    font-weight:bold; 
+    cursor:pointer; 
+    margin-top:5px; 
+    transition: all 0.2s; 
+  }
+  button:hover { background-color:#FFC300; transform: scale(1.05); box-shadow:0 0 10px #FFD700; }
+  .hidden { display:none; opacity:0; transition: opacity 0.4s ease-in-out; height:0; overflow:hidden; }
+  .visible { display:block; opacity:1; transition: opacity 0.4s ease-in-out; height:auto; }
+  input { padding:5px; border-radius:5px; border:none; margin-bottom:10px; width:80%; }
+  .saldo { 
+    font-weight:bold; 
+    color:#FFD700; 
+    margin-bottom:10px; 
+    font-size:18px; 
+    border:2px solid #FFD700; 
+    padding:5px 10px; 
+    border-radius:5px; 
+    display:inline-block;
+  }
+  .saldo::before { content: "💰 "; }
+  ul { padding-left:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PALANCABET Demo</h1>
+  <p>Aposta forte, vitória real</p>
+  <p id="bemvindo"></p>
+</header>
+
+<div class="container">
+  <div id="home" class="visible">
+    <h2>Bem-vindo à PALANCABET Demo!</h2>
+    <p>Por favor, insira seu nome para começar:</p>
+    <input type="text" id="username" placeholder="Seu nome">
+    <button onclick="startDemo()">Começar Demo</button>
+  </div>
+
+  <div id="apostas" class="hidden">
+    <h2>Apostas Desportivas</h2>
+    <div class="saldo" id="saldo">0</div>
+    <div class="card">
+      Futebol: Angola vs Moçambique<br>Odds: 2.1 | 3.2 | 1.8<br>
+      <button onclick="apostar('Futebol', 2.1)">Apostar Demo</button>
+    </div>
+    <div class="card">
+      Basquete: Angola vs Moçambique<br>Odds: 1.9 | 2.5 | 2.0<br>
+      <button onclick="apostar('Basquete', 1.9)">Apostar Demo</button>
+    </div>
+    <h3>Histórico de Apostas</h3>
+    <ul id="historicoApostas"></ul>
+  </div>
+
+  <div id="casino" class="hidden">
+    <h2>Casino Online</h2>
+    <div class="saldo" id="saldoCasino">0</div>
+    <div class="card">
+      Slots Demo <button onclick="jogarSlots()">Jogar Demo</button>
+    </div>
+    <div class="card">
+      Roleta Demo <button onclick="jogarRoleta()">Jogar Demo</button>
+    </div>
+    <h3>Histórico de Jogos</h3>
+    <ul id="historicoCasino"></ul>
+  </div>
+
+  <div id="aviator" class="hidden">
+    <h2>Aviator</h2>
+    <div class="saldo" id="saldoAviator">0</div>
+    <div class="card">
+      <canvas id="aviatorCanvas" width="300" height="150" style="background-color:#004d00; border:1px solid #FFD700;"></canvas>
+      <p>Multiplicador: <span id="multiplicador">1.00x</span></p>
+      <button onclick="jogarAviator()">Jogar Demo</button>
+    </div>
+    <h3>Histórico Aviator</h3>
+    <ul id="historicoAviator"></ul>
+  </div>
+</div>
+
+<nav>
+  <a href="#" onclick="showSection('home')">Home</a>
+  <a href="#" onclick="showSection('apostas')">Apostas</a>
+  <a href="#" onclick="showSection('casino')">Casino</a>
+  <a href="#" onclick="showSection('aviator')">Aviator</a>
+</nav>
+
+<script>
+let saldo = 1000;
+let username = '';
+
+function startDemo() {
+  username = document.getElementById('username').value.trim();
+  if(username === '') { alert('Insira seu nome!'); return; }
+  saldo = 1000;
+  document.getElementById('bemvindo').innerText = `Bem-vindo(a), ${username}!`;
+  updateSaldo();
+  document.getElementById('home').classList.remove('visible'); document.getElementById('home').classList.add('hidden');
+  document.getElementById('apostas').classList.remove('hidden'); document.getElementById('apostas').classList.add('visible');
+}
+
+function showSection(sectionId) {
+  const sections = ['home','apostas','casino','aviator'];
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if(id === sectionId) { el.classList.remove('hidden'); el.classList.add('visible'); }
+    else { el.classList.remove('visible'); el.classList.add('hidden'); }
+  });
+}
+
+function apostar(esporte, odd) {
+  let aposta = Math.floor(Math.random()*100)+1;
+  let ganho = Math.random() < 0.5 ? 0 : Math.floor(aposta*odd);
+  saldo = saldo - aposta + ganho;
+  updateSaldo();
+  const li = document.createElement('li');
+  li.innerText = `${esporte}: Apostou ${aposta}, Resultado: ${ganho} | Saldo agora: ${saldo}`;
+  li.style.color = ganho > 0 ? "#00FF00" : "#FF0000";
+  document.getElementById('historicoApostas').prepend(li);
+}
+
+function jogarSlots() {
+  let ganho = Math.random() < 0.5 ? 0 : Math.floor(Math.random()*200);
+  saldo += ganho;
+  updateSaldo();
+  const li = document.createElement('li');
+  li.innerText = `Slots: Ganhou ${ganho} | Saldo agora: ${saldo}`;
+  li.style.color = ganho > 0 ? "#00FF00" : "#FF0000";
+  document.getElementById('historicoCasino').prepend(li);
+}
+
+function jogarRoleta() {
+  let numero = Math.floor(Math.random()*37);
+  let ganho = numero % 2 === 0 ? 50 : 0;
+  saldo += ganho;
+  updateSaldo();
+  const li = document.createElement('li');
+  li.innerText = `Roleta: Número ${numero}, Ganhou ${ganho} | Saldo agora: ${saldo}`;
+  li.style.color = ganho > 0 ? "#00FF00" : "#FF0000";
+  document.getElementById('historicoCasino').prepend(li);
+}
+
+function jogarAviator() {
+  const canvas = document.getElementById('aviatorCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let multiplicador = 1.0;
+  let ganho = 0;
+  const aposta = 100;
+  const incremento = 0.02 + Math.random()*0.03;
+  const crashPoint = 1 + Math.random()*10;
+
+  const interval = setInterval(() => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const y = canvas.height - (multiplicador / 10) * canvas.height;
+    ctx.beginPath(); ctx.moveTo(0, canvas.height); ctx.lineTo(canvas.width, y);
+    ctx.strokeStyle = "#FFD700"; ctx.lineWidth = 3; ctx.stroke();
+    multiplicador += incremento;
+    document.getElementById('multiplicador').innerText = multiplicador.toFixed(2) + "x";
+
+    if(multiplicador >= crashPoint) {
+      clearInterval(interval);
+      ganho = Math.random() < 0.5 ? 0 : Math.floor(aposta*multiplicador/2);
+      saldo += ganho;
+      updateSaldo();
+      const li = document.createElement('li');
+      li.innerText = `Aviator: Multiplicador ${multiplicador.toFixed(2)}, Ganhou ${ganho} | Saldo agora: ${saldo}`;
+      li.style.color = ganho > 0 ? "#00FF00" : "#FF0000";
+      document.getElementById('historicoAviator').prepend(li);
+      alert(`O avião caiu! Multiplicador final: ${multiplicador.toFixed(2)}x\nVocê ganhou: ${ganho}`);
+    }
+  },50);
+}
+
+function updateSaldo() {
+  const elementos = ['saldo','saldoCasino','saldoAviator'];
+  elementos.forEach(id => {
+    const el = document.getElementById(id);
+    el.innerText = saldo;
+    el.style.transition = "transform 0.2s";
+    el.style.transform = "scale(1.2)";
+    setTimeout(()=>{el.style.transform="scale(1)";},200);
+  });
+}
+</script>
+
+</body>
+</html>
